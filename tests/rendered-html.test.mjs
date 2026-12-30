@@ -40,6 +40,24 @@ test("exports the lab homepage", async () => {
   assert.doesNotMatch(html, /Your site is taking shape|codex-preview/i);
 });
 
+test("lists people by role, with the join card last", async () => {
+  const html = await readFile(
+    new URL("../out/index.html", import.meta.url),
+    "utf8",
+  );
+  const team = html.slice(html.indexOf('id="team"'));
+  const order = [
+    "Yudai Tanaka",
+    "Muhammad Zubair",
+    "Pranav Ponnivalavan",
+    "Sosuke Ichihashi",
+    "Xiaohan Huang",
+    "Interested in joining?",
+  ].map((name) => team.indexOf(name));
+  assert.ok(order.every((at) => at >= 0), "every person is listed");
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+});
+
 test("includes every locally hosted research paper", async () => {
   const paperFiles = [
     "electrical-head-actuation.pdf",

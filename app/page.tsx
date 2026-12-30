@@ -41,7 +41,29 @@ type NewsItem = {
 };
 
 const research = researchData as ResearchItem[];
-const people = peopleData as Person[];
+// People are listed by role: PI, postdocs, PhD students, MS students,
+// undergraduates, visiting researchers, then collaborators, read from each
+// title. People with the same role keep their order in people.json, and an
+// unrecognized title goes after collaborators. Placeholder cards (such as
+// "Interested in joining?") always come last. Visiting and collaborator are
+// checked first so "Visiting PhD student" counts as visiting.
+const roleRanks: [RegExp, number][] = [
+  [/visiting/i, 5],
+  [/collaborator/i, 6],
+  [/\(PI\)|principal investigator|professor/i, 0],
+  [/post-?doc/i, 1],
+  [/ph\.?\s?d/i, 2],
+  [/master|\bm\.?s\b/i, 3],
+  [/undergrad/i, 4],
+];
+function roleRank(person: Person) {
+  if (person.placeholderTone) return roleRanks.length + 1;
+  const match = roleRanks.find(([pattern]) => pattern.test(person.title));
+  return match ? match[1] : roleRanks.length;
+}
+const people = [...(peopleData as Person[])].sort(
+  (a, b) => roleRank(a) - roleRank(b),
+);
 const news = newsData as NewsItem[];
 const researchByYear = Array.from(
   research.reduce((groups, project) => {
