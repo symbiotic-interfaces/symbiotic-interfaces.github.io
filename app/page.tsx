@@ -41,14 +41,16 @@ type NewsItem = {
 };
 
 const research = researchData as ResearchItem[];
-// People are listed by role: PI, postdocs, PhD students, MS students,
-// undergraduates, visiting researchers, then collaborators, read from each
-// title. People with the same role keep their order in people.json, and an
-// unrecognized title goes after collaborators. Placeholder cards (such as
-// "Interested in joining?") always come last. Visiting and collaborator are
-// checked first so "Visiting PhD student" counts as visiting.
+// People are listed by role: PI, postdocs, PhD students, PhD collaborators,
+// MS students, undergraduates, visiting researchers, then collaborators, read
+// from each title. People with the same role keep their order in people.json,
+// and an unrecognized title goes after collaborators. Placeholder cards (such
+// as "Interested in joining?") always come last. Visiting and collaborator are
+// checked first so "Visiting PhD student" counts as visiting and "PhD
+// Collaborator (ECE)" sits right after the PhD students.
 const roleRanks: [RegExp, number][] = [
   [/visiting/i, 5],
+  [/ph\.?\s?d.*collaborator|collaborator.*ph\.?\s?d/i, 2.5],
   [/collaborator/i, 6],
   [/\(PI\)|principal investigator|professor/i, 0],
   [/post-?doc/i, 1],
