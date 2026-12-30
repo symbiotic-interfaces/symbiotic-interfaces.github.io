@@ -393,6 +393,9 @@ img {
 
 .person-photo img {
   object-fit: cover;
+  /* Photos that are not square are cropped to fit. Keep the upper part,
+     where the face usually is, rather than the exact middle. */
+  object-position: 50% 25%;
 }
 
 .person-placeholder {
